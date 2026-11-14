@@ -1,0 +1,51 @@
+{
+ "friedman": {
+  "configs": [
+   "GB-2",
+   "RF-3",
+   "KNN-3",
+   "DT-3",
+   "LR-3",
+   "NB-3"
+  ],
+  "statistic": 47.08571428571429,
+  "pvalue": 5.457394949262299e-09
+ },
+ "wilcoxon_vs_best": [
+  {
+   "best": "GB-2",
+   "other": "RF-3",
+   "statistic": 0.0,
+   "pvalue": 0.001953125,
+   "pvalue_holm": 0.009765625
+  },
+  {
+   "best": "GB-2",
+   "other": "KNN-3",
+   "statistic": 0.0,
+   "pvalue": 0.001953125,
+   "pvalue_holm": 0.009765625
+  },
+  {
+   "best": "GB-2",
+   "other": "DT-3",
+   "statistic": 0.0,
+   "pvalue": 0.001953125,
+   "pvalue_holm": 0.009765625
+  },
+  {
+   "best": "GB-2",
+   "other": "LR-3",
+   "statistic": 0.0,
+   "pvalue": 0.001953125,
+   "pvalue_holm": 0.009765625
+  },
+  {
+   "best": "GB-2",
+   "other": "NB-3",
+   "statistic": 0.0,
+   "pvalue": 0.001953125,
+   "pvalue_holm": 0.009765625
+  }
+ ]
+}

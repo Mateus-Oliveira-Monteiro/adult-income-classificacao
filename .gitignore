@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+data/raw/adult.zip
+data/raw/old.adult.names
+data/raw/Index
+slides/node_modules/
+slides/package-lock.json
+slides/*.pdf
+slides/qa/
+
+# Entregáveis que não vão para o repositório (ficam só localmente)
+RELATORIO.md
+RELATORIO.pdf
+slides/
+tools/
+results/slides_data.json
