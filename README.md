@@ -6,6 +6,11 @@ comparação de **6 algoritmos × 3 configurações de hiperparâmetros** com **
 estratificada 10-fold** (semente fixa = 42), estudo do desbalanceamento de classes e testes
 estatísticos.
 
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
+![imbalanced-learn](https://img.shields.io/badge/imbalanced--learn-SMOTE-6A5ACD)
+
 ## Resultados em uma olhada
 
 | Algoritmo (melhor config.) | Acurácia | Precisão | Recall | **F1 (>50K)** | ROC-AUC |
@@ -29,6 +34,27 @@ estatísticos.
 <p align="center">
   <img src="figures/10_matrizes_confusao.png" width="80%" alt="Matrizes de confusão">
 </p>
+
+### Pipeline do experimento
+
+```mermaid
+flowchart LR
+    A[(Adult Income<br/>UCI · 48 mil linhas)] --> B[EDA<br/>src/eda.py]
+    B --> C[Pré-processamento<br/>faltantes → Unknown<br/>one-hot · escala]
+    C --> D{{6 algoritmos × 3 configs}}
+    D --> E[CV estratificada 10-fold<br/>seed = 42]
+    E --> F[Friedman + Wilcoxon/Holm]
+    E --> G[Desbalanceamento<br/>class_weight · undersampling · SMOTE]
+    F & G --> H[figures/ e results/]
+```
+
+### Mais gráficos
+
+| F1 por fold | Tratamentos de desbalanceamento | Tempo × F1 |
+|:---:|:---:|:---:|
+| <img src="figures/09_f1_por_fold.png" width="300"> | <img src="figures/11_desbalanceamento.png" width="300"> | <img src="figures/13_tempo_vs_f1.png" width="300"> |
+
+Todos os 13 gráficos estão em [`figures/`](figures).
 
 
 ---
