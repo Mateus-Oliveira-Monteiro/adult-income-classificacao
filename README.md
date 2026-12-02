@@ -1,160 +1,160 @@
-# Classificação de renda — Adult Income (UCI)
+# Income classification — Adult Income (UCI)
 
-Análise completa de classificação binária (`<=50K` vs `>50K`) no dataset **Adult Income** do
-UCI Machine Learning Repository: investigação dos dados, pré-processamento justificado,
-comparação de **6 algoritmos × 3 configurações de hiperparâmetros** com **validação cruzada
-estratificada 10-fold** (semente fixa = 42), estudo do desbalanceamento de classes e testes
-estatísticos.
+A complete binary classification analysis (`<=50K` vs `>50K`) on the **Adult Income** dataset from the
+UCI Machine Learning Repository: data investigation, justified preprocessing,
+comparison of **6 algorithms × 3 hyperparameter configurations** with **stratified 10-fold
+cross-validation** (fixed seed = 42), a class imbalance study and statistical
+tests.
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
 ![imbalanced-learn](https://img.shields.io/badge/imbalanced--learn-SMOTE-6A5ACD)
 
-## Resultados em uma olhada
+## Results at a glance
 
-| Algoritmo (melhor config.) | Acurácia | Precisão | Recall | **F1 (>50K)** | ROC-AUC |
+| Algorithm (best config) | Accuracy | Precision | Recall | **F1 (>50K)** | ROC-AUC |
 |---|---|---|---|---|---|
-| **Gradient Boosting** (GB-2: lr=0,05, 400 it.) | **0,874** | **0,784** | 0,656 | **0,714** | **0,930** |
-| Random Forest (RF-3: 300 árv., depth 20, feat 0,3) | 0,867 | 0,779 | 0,620 | 0,691 | 0,919 |
-| KNN (KNN-3: k=31, manhattan) | 0,848 | 0,706 | 0,628 | 0,665 | 0,901 |
-| Árvore de Decisão (DT-3: depth 12, leaf 20) | 0,858 | 0,781 | 0,568 | 0,658 | 0,907 |
-| Regressão Logística (LR-3: C=100) | 0,846 | 0,717 | 0,590 | 0,647 | 0,900 |
-| Naive Bayes (NB-3: var_smoothing=0,1) | 0,749 | 0,486 | **0,870** | 0,624 | 0,881 |
+| **Gradient Boosting** (GB-2: lr=0.05, 400 it.) | **0.874** | **0.784** | 0.656 | **0.714** | **0.930** |
+| Random Forest (RF-3: 300 trees, depth 20, feat 0.3) | 0.867 | 0.779 | 0.620 | 0.691 | 0.919 |
+| KNN (KNN-3: k=31, manhattan) | 0.848 | 0.706 | 0.628 | 0.665 | 0.901 |
+| Decision Tree (DT-3: depth 12, leaf 20) | 0.858 | 0.781 | 0.568 | 0.658 | 0.907 |
+| Logistic Regression (LR-3: C=100) | 0.846 | 0.717 | 0.590 | 0.647 | 0.900 |
+| Naive Bayes (NB-3: var_smoothing=0.1) | 0.749 | 0.486 | **0.870** | 0.624 | 0.881 |
 
-*Médias da validação cruzada estratificada 10-fold. Métricas de precisão/recall/F1 referem-se à classe minoritária `>50K`.*
+*Means of the stratified 10-fold cross-validation. Precision/recall/F1 refer to the minority class `>50K`.*
 
-- **Gradient Boosting** venceu os outros 5 algoritmos **em todos os 10 folds** (Friedman p ≈ 5·10⁻⁹; Wilcoxon + Holm p ≈ 0,01). As 3 configurações de GB empatam; a padrão (GB-1) é 3× mais rápida.
-- **Desbalanceamento (76/24)**: `class_weight='balanced'` eleva o recall de `>50K` de 66% para 86% no GB (precisão 78% → 61%); melhora o F1 da Regressão Logística (+0,024), mas não o do GB.
-- **Pré-processamento validado por experimento**: faltantes como categoria `Unknown`; remover `education` (redundante) e `fnlwgt` (peso amostral) não altera o desempenho; seleção agressiva piora.
+- **Gradient Boosting** beat the other 5 algorithms **in all 10 folds** (Friedman p ≈ 5·10⁻⁹; Wilcoxon + Holm p ≈ 0.01). The 3 GB configurations tie; the default one (GB-1) is 3× faster.
+- **Imbalance (76/24)**: `class_weight='balanced'` raises `>50K` recall from 66% to 86% for GB (precision 78% → 61%); it improves Logistic Regression's F1 (+0.024), but not GB's.
+- **Preprocessing validated by experiment**: missing values as an `Unknown` category; dropping `education` (redundant) and `fnlwgt` (sampling weight) does not change performance; aggressive feature selection hurts it.
 
 <p align="center">
-  <img src="figures/08_metricas_melhores.png" width="100%" alt="Métricas da melhor configuração de cada algoritmo">
+  <img src="figures/08_metricas_melhores.png" width="100%" alt="Metrics of each algorithm's best configuration">
 </p>
 <p align="center">
-  <img src="figures/10_matrizes_confusao.png" width="80%" alt="Matrizes de confusão">
+  <img src="figures/10_matrizes_confusao.png" width="80%" alt="Confusion matrices">
 </p>
 
-### Pipeline do experimento
+### Experiment pipeline
 
 ```mermaid
 flowchart LR
-    A[(Adult Income<br/>UCI · 48 mil linhas)] --> B[EDA<br/>src/eda.py]
-    B --> C[Pré-processamento<br/>faltantes → Unknown<br/>one-hot · escala]
-    C --> D{{6 algoritmos × 3 configs}}
-    D --> E[CV estratificada 10-fold<br/>seed = 42]
+    A[(Adult Income<br/>UCI · 48k rows)] --> B[EDA<br/>src/eda.py]
+    B --> C[Preprocessing<br/>missing → Unknown<br/>one-hot · scaling]
+    C --> D{{6 algorithms × 3 configs}}
+    D --> E[Stratified 10-fold CV<br/>seed = 42]
     E --> F[Friedman + Wilcoxon/Holm]
-    E --> G[Desbalanceamento<br/>class_weight · undersampling · SMOTE]
-    F & G --> H[figures/ e results/]
+    E --> G[Imbalance<br/>class_weight · undersampling · SMOTE]
+    F & G --> H[figures/ and results/]
 ```
 
-### Mais gráficos
+### More charts
 
-| F1 por fold | Tratamentos de desbalanceamento | Tempo × F1 |
+| F1 per fold | Imbalance treatments | Time × F1 |
 |:---:|:---:|:---:|
 | <img src="figures/09_f1_por_fold.png" width="300"> | <img src="figures/11_desbalanceamento.png" width="300"> | <img src="figures/13_tempo_vs_f1.png" width="300"> |
 
-Todos os 13 gráficos estão em [`figures/`](figures).
+All 13 charts are in [`figures/`](figures). *(Chart labels are in Portuguese.)*
 
 
 ---
 
-## Ferramenta escolhida: Python
+## Tool of choice: Python
 
-Entre Python, WEKA e Orange, escolhemos **Python (scikit-learn + imbalanced-learn)** porque:
+Among Python, WEKA and Orange, we chose **Python (scikit-learn + imbalanced-learn)** because:
 
-1. **Pipelines sem vazamento de dados** — imputação, codificação, padronização e reamostragem
-   (SMOTE/undersampling) são ajustadas *dentro* de cada fold de treino com `Pipeline`; em
-   ferramentas gráficas isso é fácil de errar.
-2. **Reprodutibilidade total** — todo o experimento roda com um único comando e uma semente fixa;
-   o código versionado é o próprio registro do experimento.
-3. **Flexibilidade** — 18 configurações + 3 estudos auxiliares + testes de Friedman/Wilcoxon +
-   gráficos customizados, tudo automatizado. No WEKA/Orange cada variação seria configurada à mão.
-4. **Ecossistema** — `imbalanced-learn` (SMOTE, undersampling), `scipy.stats` (testes) e
-   `matplotlib` (figuras) integram-se diretamente.
+1. **Leak-free pipelines** — imputation, encoding, scaling and resampling
+   (SMOTE/undersampling) are fitted *inside* each training fold with `Pipeline`; in
+   graphical tools this is easy to get wrong.
+2. **Full reproducibility** — the whole experiment runs with a single command and a fixed seed;
+   the versioned code is the experiment's own record.
+3. **Flexibility** — 18 configurations + 3 auxiliary studies + Friedman/Wilcoxon tests +
+   custom charts, all automated. In WEKA/Orange each variation would be set up by hand.
+4. **Ecosystem** — `imbalanced-learn` (SMOTE, undersampling), `scipy.stats` (tests) and
+   `matplotlib` (figures) integrate directly.
 
 ---
 
-## Estrutura do repositório
+## Repository structure
 
 ```
 .
-├── main.py                  # ponto de entrada: roda tudo (EDA → experimentos → figuras)
-├── requirements.txt         # versões exatas das bibliotecas
-├── data/raw/                # adult.data, adult.test, adult.names (originais da UCI)
+├── main.py                  # entry point: runs everything (EDA → experiments → figures)
+├── requirements.txt         # exact library versions
+├── data/raw/                # adult.data, adult.test, adult.names (UCI originals)
 ├── src/
-│   ├── config.py            # caminhos, semente aleatória, listas de atributos, paleta
-│   ├── data.py              # leitura e limpeza (rótulos, espaços, '?', duplicatas)
-│   ├── eda.py               # investigação do dataset antes de qualquer transformação
-│   ├── preprocessing.py     # ColumnTransformer: imputação, one-hot, log1p, z-score
-│   ├── models.py            # 6 algoritmos × 3 configurações de hiperparâmetros
-│   ├── evaluation.py        # CV estratificada 10-fold, métricas e matriz de confusão
-│   ├── experiments.py       # faltantes, seleção de atributos, comparação, desbalanceamento, testes
-│   ├── plots.py             # figuras comparativas + tabelas em Markdown
-│   └── plotstyle.py         # estilo visual das figuras
-├── results/                 # CSV/JSON com todas as métricas por fold + tabelas.md + log
-└── figures/                 # 13 figuras PNG com a investigação e os resultados
+│   ├── config.py            # paths, random seed, attribute lists, palette
+│   ├── data.py              # reading and cleaning (labels, whitespace, '?', duplicates)
+│   ├── eda.py               # dataset investigation before any transformation
+│   ├── preprocessing.py     # ColumnTransformer: imputation, one-hot, log1p, z-score
+│   ├── models.py            # 6 algorithms × 3 hyperparameter configurations
+│   ├── evaluation.py        # stratified 10-fold CV, metrics and confusion matrix
+│   ├── experiments.py       # missing values, feature selection, comparison, imbalance, tests
+│   ├── plots.py             # comparison figures + Markdown tables
+│   └── plotstyle.py         # visual style of the figures
+├── results/                 # CSV/JSON with every metric per fold + tables.md + log
+└── figures/                 # 13 PNG figures with the investigation and the results
 ```
 
 ---
 
-## Como reproduzir
+## How to reproduce
 
-Requisitos: Python ≥ 3.10 (testado em 3.11). Os dados já estão em `data/raw/` (baixados de
+Requirements: Python ≥ 3.10 (tested on 3.11). The data is already in `data/raw/` (downloaded from
 <https://archive.ics.uci.edu/dataset/2/adult>).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python main.py            # tudo: investigação, experimentos e figuras (~25 min em 10 núcleos)
+python main.py            # everything: investigation, experiments and figures (~25 min on 10 cores)
 ```
 
-Atalhos:
+Shortcuts:
 
 ```bash
-python main.py --eda      # só a investigação do dataset (segundos)
-python main.py --plots    # só regera figuras e tabelas a partir de results/
+python main.py --eda      # only the dataset investigation (seconds)
+python main.py --plots    # only regenerates figures and tables from results/
 ```
 
-Todos os pontos aleatórios (divisão dos folds, árvores, florestas, boosting, SMOTE,
-undersampling, informação mútua) usam `RANDOM_STATE = 42` (`src/config.py`), portanto os
-resultados são reproduzíveis.
+Every random element (fold split, trees, forests, boosting, SMOTE,
+undersampling, mutual information) uses `RANDOM_STATE = 42` (`src/config.py`), so the
+results are reproducible.
 
 ---
 
-## Metodologia (resumo)
+## Methodology (summary)
 
-### 1. Investigação (antes de qualquer transformação) — `src/eda.py`
-- União de `adult.data` (32.561) + `adult.test` (16.281) = **48.842 instâncias**, 14 atributos
-  (6 numéricos, 8 categóricos) + alvo.
-- **Inconsistências encontradas:** rótulos do teste com ponto final (`>50K.`), 1ª linha espúria
-  no arquivo de teste, espaços antes dos valores, faltantes codificados como `?`,
-  **52 linhas duplicadas**, registros `Husband` com `sex=Female` (1) e `Wife` com `sex=Male` (3),
-  `capital-gain = 99999` (valor de teto, 244 casos).
-- **Redundância:** `education` e `education-num` têm mapeamento 1:1 (mesma informação).
-- **Faltantes:** `workclass` (5,7%), `occupation` (5,8%), `native-country` (1,8%);
-  7,4% das linhas. `workclass` e `occupation` faltam juntos (padrão não aleatório) e essas
-  linhas têm **taxa de >50K bem menor** (13% vs 25%).
-- **Desbalanceamento:** 76% `<=50K` vs 24% `>50K` (≈ 3,2 : 1).
+### 1. Investigation (before any transformation) — `src/eda.py`
+- `adult.data` (32,561) + `adult.test` (16,281) combined = **48,842 instances**, 14 attributes
+  (6 numeric, 8 categorical) + target.
+- **Inconsistencies found:** test labels with a trailing period (`>50K.`), a spurious first line
+  in the test file, leading whitespace in values, missing values encoded as `?`,
+  **52 duplicate rows**, `Husband` records with `sex=Female` (1) and `Wife` with `sex=Male` (3),
+  `capital-gain = 99999` (a cap value, 244 cases).
+- **Redundancy:** `education` and `education-num` map 1:1 (same information).
+- **Missing values:** `workclass` (5.7%), `occupation` (5.8%), `native-country` (1.8%);
+  7.4% of the rows. `workclass` and `occupation` are missing together (a non-random pattern), and those
+  rows have a **much lower >50K rate** (13% vs 25%).
+- **Imbalance:** 76% `<=50K` vs 24% `>50K` (≈ 3.2 : 1).
 
-### 2. Pré-processamento — `src/data.py`, `src/preprocessing.py`
-| Etapa | Decisão | Justificativa |
+### 2. Preprocessing — `src/data.py`, `src/preprocessing.py`
+| Step | Decision | Rationale |
 |---|---|---|
-| Limpeza | remover `.` dos rótulos, `strip`, `?`→NaN, remover 52 duplicatas | corrigir inconsistências de formato |
-| Faltantes | categoria própria **`Unknown`** | ausência é informativa (MNAR); não perde 7,4% das linhas; testado vs. moda e remoção |
-| Categóricos | **one-hot** (`min_frequency=20` agrupa categorias raras, ex. países) | atributos nominais sem ordem |
-| Numéricos | **`log1p`** em `capital-gain/loss` + **z-score** (`StandardScaler`) em todos | escalas muito diferentes afetam KNN/LR; caudas longas |
-| Seleção | remover `education` (redundante) e `fnlwgt` (peso amostral) | testado com CV (`results/feature_selection.csv`) |
-| Desbalanceamento | CV **estratificada** + métricas da classe minoritária; comparação de `class_weight`, undersampling e SMOTE | `results/imbalance.csv` |
+| Cleaning | remove `.` from labels, `strip`, `?`→NaN, drop 52 duplicates | fix format inconsistencies |
+| Missing values | their own **`Unknown`** category | absence is informative (MNAR); keeps the 7.4% of rows; tested vs. mode imputation and removal |
+| Categorical | **one-hot** (`min_frequency=20` groups rare categories, e.g. countries) | nominal attributes with no order |
+| Numeric | **`log1p`** on `capital-gain/loss` + **z-score** (`StandardScaler`) on all | very different scales affect KNN/LR; long tails |
+| Selection | drop `education` (redundant) and `fnlwgt` (sampling weight) | tested with CV (`results/feature_selection.csv`) |
+| Imbalance | **stratified** CV + minority-class metrics; comparison of `class_weight`, undersampling and SMOTE | `results/imbalance.csv` |
 
-Todo o pré-processamento fica **dentro do `Pipeline`**, ajustado apenas nos folds de treino.
+All preprocessing lives **inside the `Pipeline`**, fitted only on the training folds.
 
-### 3. Experimentos — `src/models.py`, `src/evaluation.py`, `src/experiments.py`
-- `StratifiedKFold(n_splits=10, shuffle=True, random_state=42)` — mesmos folds para todos.
-- Métricas por fold: acurácia, precisão, recall, F1 (classe `>50K`), F1-macro, acurácia
-  balanceada, ROC-AUC; matriz de confusão = soma das matrizes dos 10 folds de teste.
-- Algoritmos: KNN, Naive Bayes, Árvore de Decisão, Regressão Logística, Random Forest e
-  Gradient Boosting (HistGradientBoosting), 3 configurações cada (ver `src/models.py`).
-- Critério principal de comparação: **F1 da classe `>50K`** (a acurácia é inflada pela classe
-  majoritária: um classificador que sempre diz `<=50K` já tem 76%).
+### 3. Experiments — `src/models.py`, `src/evaluation.py`, `src/experiments.py`
+- `StratifiedKFold(n_splits=10, shuffle=True, random_state=42)` — the same folds for every model.
+- Metrics per fold: accuracy, precision, recall, F1 (class `>50K`), macro F1, balanced
+  accuracy, ROC-AUC; confusion matrix = sum of the 10 test-fold matrices.
+- Algorithms: KNN, Naive Bayes, Decision Tree, Logistic Regression, Random Forest and
+  Gradient Boosting (HistGradientBoosting), 3 configurations each (see `src/models.py`).
+- Main comparison criterion: **F1 of class `>50K`** (accuracy is inflated by the majority
+  class: a classifier that always says `<=50K` already scores 76%).
